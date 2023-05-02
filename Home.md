@@ -16,3 +16,33 @@ The dataset obtained is from data.gov.sg and is uploaded to repo
 ### Step 1) Loading Dataset
 The data obtained needed to be cleaned in order to be parsed in pandas with ease. Upon a quick glance, the data obtained included type: str in most of the cells of each column. Hence, cells remaining_lease and flat type had to be converted into float and integer values. For example, using Excel, the flat type which consists of 2,3,4, and 5 bedrooms, executive suites and multi-generation was listed as numbers 2-6 using LEFT() and IF conditions. 
 Since each HDB unit sold had their respective block and street name listed, I could use the ONEMAP API provided by the Singapore Government, to obtain each resale HDB coordinates. 
+
+```ruby
+def getcoordinates(address):
+    req = requests.get('https://developers.onemap.sg/commonapi/search?searchVal='+address+'&returnGeom=Y&getAddrDetails=Y&pageNum=1')
+    resultsdict = eval(req.text)
+    if len(resultsdict['results'])>0:
+        return resultsdict['results'][0]['LATITUDE'], resultsdict['results'][0]['LONGITUDE']
+    else:
+        pass
+```
+_function to obtain coordinates from Onemap API_
+
+```ruby
+coordinateslist= []
+count = 0
+failed_count = 0
+for address in addresslist:
+    try:
+        if len(getcoordinates(address))>0:
+            count = count + 1
+            print('Extracting',count,'out of',len(addresslist),'addresses')
+            coordinateslist.append(getcoordinates(address))
+    except:
+        count = count + 1           
+        failed_count = failed_count + 1
+        print('Failed to extract',count,'out of',len(addresslist),'addresses')
+        coordinateslist.append(None)
+print('Total Number of Addresses With No Coordinates',failed_count)
+```
+_extracting coordinates from 134168 addresses_
