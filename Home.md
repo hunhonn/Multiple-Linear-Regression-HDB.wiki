@@ -118,6 +118,41 @@ With that, the correlation plot of all values with 46 variables were plotted as:
 ![SingaporeHDB prices](https://user-images.githubusercontent.com/98143616/235969625-10d8ef13-31c9-45eb-be4e-828e1313ad4b.jpg)
 The resale values plotted are in a colour gradient of cold to warm where the resale price is in the millions of SGD$. As we can see, the resale prices are most affected within the west of Singapore and Bukit Timah.
 
-### Step 4) Multiple Linear Regression
+### Step 4) Multiple Linear Regression 😋
+Using the Sklearn library, we can perform multiple linear regression to obtain the optimal straight-line predictor for HDB resale prices using
 
+```ruby
+reg=LinearRegression()
+reg.fit(X_train, y_train)
+```
 
+which fits the linear model based on the training data given in X_train and y_train. However, in order to test the regression, we need to predict using the linear regression straight line onto the test data. 
+
+### Obtaining test data
+The test data basically undergoes the same preprocessing as the training data. However, we need to make sure that the testing data contains the same number of columns as the training data. First, check the number of counts of each category of training data. 
+
+```ruby
+Model A                   35528
+Improved                  26797
+New Generation            13669
+Premium Apartment         12474
+Apartment                  4250
+Simplified                 4148
+Maisonette                 3195
+Standard                   3057
+DBSS                       2064
+Model A2                   1225
+Model A-Maisonette          196
+Adjoined flat               195
+Type S1                     194
+Type S2                     113
+Premium Apartment Loft       62
+Terrace                      58
+Multi Generation             54
+2-room                       23
+Improved-Maisonette          17
+Premium Maisonette           13
+3Gen                          2
+Name: flat_model, dtype: int64
+```
+_due to the proportion of the training and testing data, we can predict that 3Gen may have problems in the testing dataframe_
