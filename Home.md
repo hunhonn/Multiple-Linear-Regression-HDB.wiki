@@ -155,4 +155,63 @@ Premium Maisonette           13
 3Gen                          2
 Name: flat_model, dtype: int64
 ```
-_due to the proportion of the training and testing data, we can predict that 3Gen may have problems in the testing dataframe_
+Due to the proportion of the training and testing data, we can predict that 3Gen may not be included in the test dataframe. The test cases will require an additional row of zeroes labeled "3Gen" at the specific column location as the training data. 
+
+### Step 5) Results evaluation
+The multiple linear regression is tested with reg.score(X_test, y_test) with the R-squared value of 1 which shows that the linear regression is fitted perfectly. 
+
+### Statistical evaluation
+On top of that I checked out different tests to evaluate the performance of the multiple linear regression model.
+
+* **Mean Squared Error, MSE**: 1.1982861531558312e-20
+* **Root Mean Squared Error**, RMSE: 1.0946625750229297e-10
+* **Mean Absolute Error, MAE**: 7.72866458417078e-11
+(RMSE value is approx 0 which means that we can expect the predictions to be off by more than 1.198e-20 SGD$ and less than 1.198e-20 SGD$)
+
+_Test for over/underfitting_
+** Training Set Score: 1.0
+** Testing Set Score: 1.0
+(there is no difference between both scores. Hence, the training set performs well)
+
+### Residual errors plot
+![Residuals plot](https://user-images.githubusercontent.com/98143616/236114404-7ab866a2-70a2-468c-9113-ece445adad78.jpg)
+The residual errors shown are in the magnitude of 1e-10 which signifies that for each predicted value, the error is ~0 for HDB sales from $250000 - $1400000. Thus, the multiple linear regression model is correct.
+
+### Testing predictions
+![predictions ](https://user-images.githubusercontent.com/98143616/236115498-814cf70d-a4ca-4bf0-92bd-e5ed252e96ed.jpg)
+_Graph of Predicted HDB Resale prices against Actual HDB Resale prices_
+
+### Step 5) Random Forest Regressor using Scikit-learn
+Using training data, we determine the best parameters for the Random Forest Regressor using grid_search by iterating through n_estimators, max_depth and min_samples_split which correspond to the number of decision trees in the forest, the maximum depth of tree, and the minimum number of samples to split an internal node with the following code. The grid search has scoring keys of negative mean squared error which aims to minimize the mean squared error when selecting parameters of choice.
+
+```ruby
+from sklearn.model_selection import GridSearchCV
+forest=RandomForestRegressor()
+param_grid={
+    'n_estimators':[100,200,300],
+    'max_depth':[None,4,8],
+    'min_samples_split':[2,4]
+}
+
+grid_search = GridSearchCV(forest, param_grid,cv=5,
+                          scoring="neg_mean_squared_error",
+                          return_train_score=True)
+grid_search.fit(X_train,y_train)
+grid_search.best_estimator_
+grid_search.best_estimator_.score(X_test,y_test)
+```
+The best estimator for the Random Forest Regressor turns out to be with the R-squared score of:
+```
+RandomForestRegressor(min_samples_split=4, n_estimators=300)
+0.9999969892954322 ~ 1
+```
+
+### Step 6) Statistical Evaluation of the Random Forest Regressor
+
+* **Mean Squared Error, MSE**: 80398.20555902788
+* **Root Mean Squared Error**, RMSE: 283.54577330481914
+
+This means that for every prediction of resale HDB prices, we expect to be $283.55 off the actual value which is significantly more than the multiple linear regression. However, relative to the magnitude of average HDB resale prices, it is statistically insignificant.
+
+## Conclusion
+Overall, the HDB resale models can both be modeled after the Mutliple Linear Regression and the Random Forest Regression as both models have the R-squared value of 1. On top of that, there are still many improvements to be made with many statistical challenges to overcome such as Multicollinearity and Time Series Forecasting. 
